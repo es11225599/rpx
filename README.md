@@ -6,7 +6,13 @@ Prerequisites: `cargo`/`rustc` and `git` on `PATH`.
 
 ## Install
 
-From this repo's source:
+From crates.io:
+
+```sh
+cargo install rpx
+```
+
+From this repo's source (development):
 
 ```sh
 cargo install --path .
