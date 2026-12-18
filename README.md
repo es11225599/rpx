@@ -107,3 +107,23 @@ cargo test --test crates_io -- --ignored --nocapture   # manual: real crates.io 
 ```
 
 Full design: [`docs/superpowers/specs/2026-12-19-rpx-design.md`](docs/superpowers/specs/2026-12-19-rpx-design.md).
+
+## Releasing
+
+Publishing to crates.io is automated by [`.github/workflows/publish.yml`](.github/workflows/publish.yml).
+
+One-time setup: create a crates.io API token and add it as the `CARGO_REGISTRY_TOKEN`
+secret under *Settings → Secrets and variables → Actions* in the GitHub repository.
+
+To release:
+
+1. Bump `version` in `Cargo.toml` and commit the change.
+2. Tag the commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+   The workflow fails if the tag does not match `v<crate version>`.
+3. The workflow runs the tests, `cargo publish --dry-run`, then publishes to crates.io.
+
+`v0.1.0` is the first release tag.
+
+For a manual check, run the workflow from *Actions → publish → Run workflow* with
+`dry_run` enabled: it validates packaging and metadata without uploading anything. This
+is the only mode that can run before the `CARGO_REGISTRY_TOKEN` secret exists.

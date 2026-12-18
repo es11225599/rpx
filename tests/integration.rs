@@ -111,6 +111,19 @@ fn remove_dirs_named(root: &Path, name: &str) {
 }
 
 #[test]
+fn version_flag_prints_crate_version() {
+    let out = Command::new(env!("CARGO_BIN_EXE_rpx"))
+        .arg("--version")
+        .output()
+        .expect("run rpx --version");
+    assert!(out.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim(),
+        format!("rpx {}", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
 fn git_file_fixture_stdio_cache_hit_and_exit_code() {
     let base = unique_temp_dir("main");
     let cache = base.join("cache");

@@ -3,6 +3,11 @@ name = "rpx"
 version = "0.1.0"
 edition = "2021"
 description = "Run Rust MCP servers from crates.io or a git repository, like npx/bunx for MCP"
+license = "MIT"
+repository = "https://github.com/es11225599/rpx"
+readme = "README.md"
+keywords = ["mcp", "runner", "cargo", "cli"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
 name = "rpx"
