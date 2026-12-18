@@ -110,20 +110,42 @@ Full design: [`docs/superpowers/specs/2026-12-19-rpx-design.md`](docs/superpower
 
 ## Releasing
 
-Publishing to crates.io is automated by [`.github/workflows/publish.yml`](.github/workflows/publish.yml).
+Releases are automated by [`.github/workflows/publish.yml`](.github/workflows/publish.yml).
 
 One-time setup: create a crates.io API token and add it as the `CARGO_REGISTRY_TOKEN`
 secret under *Settings → Secrets and variables → Actions* in the GitHub repository.
+The workflow also uses the built-in `GITHUB_TOKEN` (with `contents: write`) to push the
+version bump, the tag, and the GitHub Release.
 
-To release:
+To release, go to *Actions → publish → Run workflow* on `main` and choose:
 
-1. Bump `version` in `Cargo.toml` and commit the change.
-2. Tag the commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-   The workflow fails if the tag does not match `v<crate version>`.
-3. The workflow runs the tests, `cargo publish --dry-run`, then publishes to crates.io.
+- `bump`: `none`, `patch`, `minor`, or `major` (default `none`).
+- `dry_run`: keep it enabled (the default) for a first check.
 
-`v0.1.0` is the first release tag.
+A dry run runs the tests, `cargo publish --dry-run`, and prints the version that would
+be released, but changes nothing: no commit, push, tag, release, or publish.
 
-For a manual check, run the workflow from *Actions → publish → Run workflow* with
-`dry_run` enabled: it validates packaging and metadata without uploading anything. This
-is the only mode that can run before the `CARGO_REGISTRY_TOKEN` secret exists.
+With `dry_run` disabled the workflow:
+
+1. Checks out `main` with full history.
+2. If `bump` is not `none`, installs `cargo-edit`, runs `cargo set-version --bump <bump>`
+   (updating `Cargo.toml` and `Cargo.lock`), commits as `github-actions[bot]` with
+   `chore: release vX.Y.Z`, and pushes the commit to `main`.
+3. Runs `cargo test --locked` and `cargo publish --locked --dry-run`.
+4. Publishes to crates.io with `cargo publish --locked`.
+5. Only after a successful publish: creates and pushes the `vX.Y.Z` tag if it does not
+   exist, then creates a GitHub Release with generated notes (skipped if it already
+   exists).
+
+Because the bump commit is pushed before publishing and the tag/release are created
+after it, a failed publish never leaves a tag or release for an unpublished version.
+
+Pushing a `v*` tag directly still works as the "publish an existing tag" path: it skips
+the bump and publishes that tag's version (the workflow fails if the tag does not match
+`v<crate version>`), creating the GitHub Release only if it is missing. Note that a tag
+pushed by the workflow with `GITHUB_TOKEN` does not trigger other workflows; the publish
+and release happen in the same job.
+
+`v0.1.0` is the first release: run the workflow with `bump = none` to publish the
+current version. The `CARGO_REGISTRY_TOKEN` secret is required for any real publish;
+dry runs work without it.
