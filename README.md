@@ -127,7 +127,7 @@ be released, but changes nothing: no commit, push, tag, release, or publish.
 
 With `dry_run` disabled the workflow:
 
-1. Checks out `main` with full history.
+1. Checks out `main` with full history (cloned with plain git: the repository uses the SHA-256 object format, which `actions/checkout` does not support yet — [actions/checkout#1843](https://github.com/actions/checkout/issues/1843)).
 2. If `bump` is not `none`, installs `cargo-edit`, runs `cargo set-version --bump <bump>`
    (updating `Cargo.toml` and `Cargo.lock`), commits as `github-actions[bot]` with
    `chore: release vX.Y.Z`, and pushes the commit to `main`.

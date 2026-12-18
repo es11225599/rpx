@@ -38,11 +38,20 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      # Full history and main for manual runs; the pushed tag for tag runs.
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
-          fetch-depth: 0
+      # actions/checkout does not support SHA-256 repositories yet
+      # (https://github.com/actions/checkout/issues/1843), so this repo is
+      # cloned with plain git. Full history; main as a local branch for manual
+      # runs (the bump step pushes to it), the pushed tag for tag runs.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            git checkout -B main origin/main
+          else
+            git checkout "$GITHUB_REF_NAME"
+          fi
 
       - uses: dtolnay/rust-toolchain@stable
 
